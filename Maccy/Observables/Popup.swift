@@ -143,6 +143,12 @@ class Popup {
         return nil
       }
 
+      // When enabled, repeating the hotkey closes the window instead of cycling rows.
+      if Defaults[.popupClosesOnHotkeyRepeat], isHotKeyModifiers(event.modifierFlags) {
+        close()
+        return nil
+      }
+
       if state == .opening {
         state = .cycle
         // Next 'if' will highlight next item and then return nil
