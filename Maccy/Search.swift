@@ -159,8 +159,8 @@ class Search {
 // fzf-style fuzzy matcher: a port of fzf's FuzzyMatchV1 scoring
 // (junegunn/fzf, src/algo/algo.go). Matches the query as a subsequence and
 // scores it, rewarding word-boundary starts, camelCase boundaries, and
-// consecutive runs. Smart-case: case-insensitive unless the query contains an
-// uppercase letter. Returns the matched character offsets for highlighting.
+// consecutive runs. Always case-insensitive. Returns the matched character
+// offsets for highlighting.
 enum FzfMatch {
   struct Result {
     let score: Int
@@ -193,7 +193,7 @@ enum FzfMatch {
     let pattern = Array(query)
     guard !pattern.isEmpty else { return Result(score: 0, positions: []) }
 
-    let caseSensitive = pattern.contains { $0.isUppercase }
+    let caseSensitive = false // fuzzy search is always case-insensitive
 
     // Forward pass: greedily find the first subsequence match to locate its end.
     var pidx = 0

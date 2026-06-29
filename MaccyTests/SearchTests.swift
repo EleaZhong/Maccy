@@ -142,23 +142,24 @@ class SearchTests: XCTestCase {
     XCTAssertEqual(objects("yyy foo"), [])
   }
 
-  // Smart case: case-insensitive unless the query contains an uppercase letter.
+  // Fuzzy search is always case-insensitive.
   @MainActor
-  func testFuzzySearchSmartCase() {
+  func testFuzzySearchCaseInsensitive() {
     Defaults[.searchMode] = Search.Mode.fuzzy
     items = [
       HistoryItemDecorator(historyItemWithTitle("Foo Bar")),
       HistoryItemDecorator(historyItemWithTitle("foobar"))
     ]
 
-    // Lowercase query matches regardless of case.
+    // Query case affects neither matching nor ranking.
     XCTAssertEqual(objects("foo"), [items[1], items[0]])
-    XCTAssertEqual(objects("bar"), [items[0], items[1]])
+    XCTAssertEqual(objects("Foo"), objects("foo"))
+    XCTAssertEqual(objects("FOO"), objects("foo"))
+    XCTAssertEqual(objects("Bar"), objects("bar"))
+    XCTAssertEqual(objects("Fb"), objects("fb"))
 
-    // An uppercase letter makes the whole query case-sensitive.
-    XCTAssertEqual(objects("Foo"), [items[0]])
-    XCTAssertEqual(objects("Bar"), [items[0]])
-    XCTAssertEqual(objects("Fb"), [])
+    // A mixed-case query still matches both items.
+    XCTAssertEqual(objects("FB"), [items[0], items[1]])
   }
 
   @MainActor
