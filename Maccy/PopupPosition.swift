@@ -62,8 +62,15 @@ enum PopupPosition: String, CaseIterable, Identifiable, CustomStringConvertible,
       break
     }
 
-    var point = NSEvent.mouseLocation
+    let mouse = NSEvent.mouseLocation
+    var point = mouse
     point.y -= size.height
+    // Keep the window fully on the screen under the cursor (otherwise it spills off edges).
+    let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.forPopup
+    if let frame = screen?.visibleFrame {
+      point.x = max(frame.minX, min(point.x, frame.maxX - size.width))
+      point.y = max(frame.minY, min(point.y, frame.maxY - size.height))
+    }
     return point
   }
 }
